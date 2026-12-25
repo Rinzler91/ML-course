@@ -1,6 +1,10 @@
 import nbformat as nbf
 nb = nbf.v4.new_notebook(); cells=[]
-md=lambda t: cells.append(nbf.v4.new_markdown_cell(t))
+import re
+import sys
+sys.path.insert(0, '/home/user/course/tools')
+from nbhelper import esc_md
+md=lambda t: cells.append(nbf.v4.new_markdown_cell(esc_md(t)))
 code=lambda t: cells.append(nbf.v4.new_code_cell(t))
 md("""# Урок 1.1. Решения и ожидаемые ответы
 

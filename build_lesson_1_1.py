@@ -1,10 +1,13 @@
+import sys
+sys.path.insert(0, '/home/user/course/tools')
+from nbhelper import esc_md
 import nbformat as nbf
 
 nb = nbf.v4.new_notebook()
 cells = []
 
 def md(text):
-    cells.append(nbf.v4.new_markdown_cell(text))
+    cells.append(nbf.v4.new_markdown_cell(esc_md(text)))
 
 def code(text):
     cells.append(nbf.v4.new_code_cell(text))

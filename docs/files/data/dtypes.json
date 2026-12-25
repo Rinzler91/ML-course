@@ -1,0 +1,38 @@
+{
+ "titanic": {
+  "class": [
+   "First",
+   "Second",
+   "Third"
+  ],
+  "deck": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E",
+   "F",
+   "G"
+  ]
+ },
+ "tips": {
+  "sex": [
+   "Male",
+   "Female"
+  ],
+  "smoker": [
+   "Yes",
+   "No"
+  ],
+  "day": [
+   "Thur",
+   "Fri",
+   "Sat",
+   "Sun"
+  ],
+  "time": [
+   "Lunch",
+   "Dinner"
+  ]
+ }
+}
