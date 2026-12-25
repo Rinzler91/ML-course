@@ -28,6 +28,17 @@ def load_expr(name):
     return f"pd.read_csv('../data/{name}.csv', dtype={{{items}}})"
 
 
+def dedupe_imports(src):
+    """Убирает повторы одинаковых строк import подряд (ошибка в исходнике урока 1.1)."""
+    out, prev = [], None
+    for line in src.split('\n'):
+        if line.startswith('import ') and line == prev:
+            continue
+        out.append(line)
+        prev = line if line.startswith('import ') else None
+    return '\n'.join(out)
+
+
 def transform(src):
     s = src
     s = re.sub(r"sns\.load_dataset\('(\w+)'\)", lambda m: load_expr(m.group(1)), s)
@@ -44,7 +55,7 @@ def transform(src):
         s = re.sub(r"^import seaborn as sns\s*$", "", s, flags=re.M)
     if s != src and 'pd.read_csv' in s and not re.search(r'^import pandas as pd', s, re.M):
         s = 'import pandas as pd\n' + s
-    return s
+    return dedupe_imports(s)
 
 
 def main():

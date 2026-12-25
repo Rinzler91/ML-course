@@ -37,3 +37,11 @@ cd web && jupyter lite build --contents contents --output-dir ../docs
 - `web/data/` — CSV-копии наборов (titanic, tips, penguins, California Housing, Adult) и `dtypes.json` (типы категорий, чтобы таблицы совпадали с seaborn).
 
 Перед публикацией проверь, что ноутбуки открываются и запускаются. Проверка на момент сборки: все 80 ноутбуков выполнены локально с этими данными без ошибок, и вывод совпадает с Colab-версией (за исключением ссылки на UCI). В браузере (Pyodide) проверены девять ноутбуков из разных модулей.
+
+## Пересборка сайта одной командой
+
+Из папки курса (нужен venv с jupyterlite-core 0.5.1, jupyterlite-pyodide-kernel 0.5.2, jupyter_server, jupyterlab_server, libarchive-c):
+
+    /tmp/jlvenv/bin/python3 web/tools/build_site.py
+
+Скрипт готовит ноутбуки, создаёт «Песочницу», собирает JupyterLite в папку `docs/` и пишет главную страницу `docs/index.html`. Не удаляй блок `jupyter-config-data` из главной страницы: без него лаборатория не открывается.
