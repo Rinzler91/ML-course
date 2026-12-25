@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок · Машинное обучение с нуля</title>
+<style>
+  html, body { margin:0; height:100%; font-family:"Segoe UI", system-ui, Roboto, Arial, sans-serif; background:#fff; }
+  .top { height:56px; box-sizing:border-box; display:flex; align-items:center; gap:14px; padding:0 16px;
+         background:linear-gradient(135deg,#2563eb 0%,#7c3aed 100%); color:#fff; }
+  .top a { color:#fff; text-decoration:none; font-weight:600; font-size:15px; padding:7px 12px;
+           border-radius:8px; background:rgba(255,255,255,.14); white-space:nowrap; }
+  .top a:hover { background:rgba(255,255,255,.26); }
+  .top a.off { opacity:.35; pointer-events:none; }
+  .title { flex:1; min-width:0; font-weight:600; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nav { display:flex; gap:8px; }
+  iframe { border:0; width:100%; height:calc(100% - 56px); display:block; }
+  @media (max-width: 640px) { .title { display:none; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="index.html#modules">← Программа</a>
+  <div class="title" id="title"></div>
+  <div class="nav">
+    <a id="prev" href="#">← Назад</a>
+    <a id="next" href="#">Дальше →</a>
+  </div>
+</div>
+<iframe id="lab" title="Урок"></iframe>
+<script>
+const LESSONS = [{"path": "Модуль_1/Урок_1.1_Первая_модель.ipynb", "title": "Урок 1.1. Первая модель"}, {"path": "Модуль_1/Урок_1.2_Таблица_глазами.ipynb", "title": "Урок 1.2. Таблица глазами"}, {"path": "Модуль_1/Урок_1.3_Регрессия_на_пальцах.ipynb", "title": "Урок 1.3. Регрессия на пальцах"}, {"path": "Модуль_1/Урок_1.4_Классификация_на_пальцах.ipynb", "title": "Урок 1.4. Классификация на пальцах"}, {"path": "Модуль_1/Мини-проект_1.ipynb", "title": "Мини-проект 1"}, {"path": "Модуль_2/Урок_2.1_Загрузка_CSV.ipynb", "title": "Урок 2.1. Загрузка CSV"}, {"path": "Модуль_2/Урок_2.2_Пропуски.ipynb", "title": "Урок 2.2. Пропуски"}, {"path": "Модуль_2/Урок_2.3_Повторы_и_типы.ipynb", "title": "Урок 2.3. Повторы и типы"}, {"path": "Модуль_2/Урок_2.4_Текст_в_числа.ipynb", "title": "Урок 2.4. Текст в числа"}, {"path": "Модуль_2/Урок_2.5_Разведка_данных.ipynb", "title": "Урок 2.5. Разведка данных"}, {"path": "Модуль_2/Мини-проект_2.ipynb", "title": "Мини-проект 2"}, {"path": "Модуль_3/Урок_3.1_Много_признаков.ipynb", "title": "Урок 3.1. Много признаков"}, {"path": "Модуль_3/Урок_3.2_Насколько_модель_ошибается.ipynb", "title": "Урок 3.2. Насколько модель ошибается"}, {"path": "Модуль_3/Урок_3.3_Переобучение_в_регрессии.ipynb", "title": "Урок 3.3. Переобучение в регрессии"}, {"path": "Модуль_3/Урок_3.4_Честное_сравнение_моделей.ipynb", "title": "Урок 3.4. Честное сравнение моделей"}, {"path": "Модуль_3/Мини-проект_3.ipynb", "title": "Мини-проект 3"}, {"path": "Модуль_4/Урок_4.1_Вероятности.ipynb", "title": "Урок 4.1. Вероятности"}, {"path": "Модуль_4/Урок_4.2_Метрики_классификации.ipynb", "title": "Урок 4.2. Метрики классификации"}, {"path": "Модуль_4/Урок_4.3_Алгоритмы_классификации.ipynb", "title": "Урок 4.3. Алгоритмы классификации"}, {"path": "Модуль_4/Урок_4.4_Границы_решений.ipynb", "title": "Урок 4.4. Границы решений"}, {"path": "Модуль_4/Мини-проект_4.ipynb", "title": "Мини-проект 4"}, {"path": "Модуль_5/Урок_5.1_Обучение_и_проверка.ipynb", "title": "Урок 5.1. Обучение и проверка"}, {"path": "Модуль_5/Урок_5.2_Переобучение_и_кривые.ipynb", "title": "Урок 5.2. Переобучение и кривые"}, {"path": "Модуль_5/Урок_5.3_Утечка_данных.ipynb", "title": "Урок 5.3. Утечка данных"}, {"path": "Модуль_5/Урок_5.4_Кросс-проверка.ipynb", "title": "Урок 5.4. Кросс-проверка"}, {"path": "Модуль_5/Мини-проект_5.ipynb", "title": "Мини-проект 5"}, {"path": "Модуль_6/Урок_6.1_Точка_как_вектор.ipynb", "title": "Урок 6.1. Точка как вектор"}, {"path": "Модуль_6/Урок_6.2_Скалярное_произведение.ipynb", "title": "Урок 6.2. Скалярное произведение"}, {"path": "Модуль_6/Урок_6.3_Матрица_и_вся_таблица.ipynb", "title": "Урок 6.3. Матрица и вся таблица"}, {"path": "Модуль_6/Урок_6.4_Как_модель_учится.ipynb", "title": "Урок 6.4. Как модель учится"}, {"path": "Модуль_6/Мини-проект_6.ipynb", "title": "Мини-проект 6"}, {"path": "Модуль_7/Урок_7.1_Дерево_решений.ipynb", "title": "Урок 7.1. Дерево решений"}, {"path": "Модуль_7/Урок_7.2_Случайный_лес.ipynb", "title": "Урок 7.2. Случайный лес"}, {"path": "Модуль_7/Урок_7.3_Кластеризация.ipynb", "title": "Урок 7.3. Кластеризация"}, {"path": "Модуль_7/Урок_7.4_Какой_алгоритм.ipynb", "title": "Урок 7.4. Какой алгоритм"}, {"path": "Модуль_7/Мини-проект_7.ipynb", "title": "Мини-проект 7"}, {"path": "Модуль_8/Урок_8.1_Итоговый_проект.ipynb", "title": "Урок 8.1. Итоговый проект"}, {"path": "Модуль_8/Урок_8.2_Как_показать_выводы.ipynb", "title": "Урок 8.2. Как показать выводы"}, {"path": "Модуль_8/Урок_8.3_Обзор_глубокого_обучения.ipynb", "title": "Урок 8.3. Обзор глубокого обучения"}, {"path": "Модуль_8/Мини-проект_8.ipynb", "title": "Мини-проект 8"}, {"path": "Песочница.ipynb", "title": "Песочница"}];
+const q = new URLSearchParams(location.search);
+const path = q.get('path') || LESSONS[0].path;
+const i = LESSONS.findIndex(l => l.path === path);
+const cur = i >= 0 ? LESSONS[i] : { path: path, title: path };
+document.title = cur.title + ' · Машинное обучение с нуля';
+document.getElementById('title').textContent = cur.title;
+const goTo = (k) => { location.href = 'urok.html?path=' + encodeURIComponent(LESSONS[k].path); };
+const prev = document.getElementById('prev');
+const next = document.getElementById('next');
+if (i > 0) { prev.onclick = (e) => { e.preventDefault(); goTo(i - 1); }; } else { prev.classList.add('off'); }
+if (i >= 0 && i < LESSONS.length - 1) { next.onclick = (e) => { e.preventDefault(); goTo(i + 1); }; } else { next.classList.add('off'); }
+
+// Внутри урока прячем меню и панель файлов JupyterLab, чтобы ученик не уходил из урока.
+const HIDE_CSS = '#jp-MainMenu, #jp-left-stack, .jp-SideBar, #jp-menu-panel-bottom { display:none !important; }' +
+                 ' #jp-main-split-panel > .lm-SplitPanel-handle { display:none !important; }' +
+                 ' .jp-Toolbar-item .jp-ToolbarButton[data-command="filebrowser:toggle-main"] { display:none !important; }';
+const frame = document.getElementById('lab');
+frame.src = 'lab/index.html?path=' + encodeURIComponent(path);
+frame.addEventListener('load', () => {
+  try {
+    const d = frame.contentDocument;
+    const st = d.createElement('style');
+    st.textContent = HIDE_CSS;
+    d.head.appendChild(st);
+  } catch (err) { /* не удалось: остаётся обычный вид лаборатории */ }
+});
+</script>
+</body>
+</html>

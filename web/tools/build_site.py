@@ -3,7 +3,7 @@
 Шаги: подготовка ноутбуков → песочница → JupyterLite → своя главная страница.
 Запуск: /tmp/jlvenv/bin/python3 web/tools/build_site.py  (из /home/user/course)
 """
-import glob, html, os, re, shutil, subprocess, sys, urllib.parse
+import glob, html, json, os, re, shutil, subprocess, sys, urllib.parse
 
 ROOT = '/home/user/course'
 WEB = os.path.join(ROOT, 'web')
@@ -37,7 +37,12 @@ def title_of(filename):
 
 
 def lessons_for(mod_dir):
-    files = sorted(os.listdir(os.path.join(WEB, 'contents', mod_dir)))
+    def order(name):
+        m = re.match(r'Урок_(\d+)\.(\d+)', name)
+        if m:
+            return (int(m.group(1)), int(m.group(2)), name)
+        return (int(re.search(r'\d+', name).group()), 99, name)  # мини-проект в конце модуля
+    files = sorted(os.listdir(os.path.join(WEB, 'contents', mod_dir)), key=order)
     main, sol = [], {}
     for f in files:
         if not f.endswith('.ipynb'):
@@ -51,8 +56,83 @@ def lessons_for(mod_dir):
 
 
 def link(mod_dir, f):
-    return 'lab/index.html?path=' + urllib.parse.quote(f'{mod_dir}/{f}')
+    return 'urok.html?path=' + urllib.parse.quote(f'{mod_dir}/{f}')
 
+
+VIEWER_TEMPLATE = """<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок · Машинное обучение с нуля</title>
+<style>
+  html, body { margin:0; height:100%; font-family:"Segoe UI", system-ui, Roboto, Arial, sans-serif; background:#fff; }
+  .top { height:56px; box-sizing:border-box; display:flex; align-items:center; gap:14px; padding:0 16px;
+         background:linear-gradient(135deg,#2563eb 0%,#7c3aed 100%); color:#fff; }
+  .top a { color:#fff; text-decoration:none; font-weight:600; font-size:15px; padding:7px 12px;
+           border-radius:8px; background:rgba(255,255,255,.14); white-space:nowrap; }
+  .top a:hover { background:rgba(255,255,255,.26); }
+  .top a.off { opacity:.35; pointer-events:none; }
+  .title { flex:1; min-width:0; font-weight:600; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nav { display:flex; gap:8px; }
+  iframe { border:0; width:100%; height:calc(100% - 56px); display:block; }
+  @media (max-width: 640px) { .title { display:none; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="index.html#modules">← Программа</a>
+  <div class="title" id="title"></div>
+  <div class="nav">
+    <a id="prev" href="#">← Назад</a>
+    <a id="next" href="#">Дальше →</a>
+  </div>
+</div>
+<iframe id="lab" title="Урок"></iframe>
+<script>
+const LESSONS = __LESSONS__;
+const q = new URLSearchParams(location.search);
+const path = q.get('path') || LESSONS[0].path;
+const i = LESSONS.findIndex(l => l.path === path);
+const cur = i >= 0 ? LESSONS[i] : { path: path, title: path };
+document.title = cur.title + ' · Машинное обучение с нуля';
+document.getElementById('title').textContent = cur.title;
+const goTo = (k) => { location.href = 'urok.html?path=' + encodeURIComponent(LESSONS[k].path); };
+const prev = document.getElementById('prev');
+const next = document.getElementById('next');
+if (i > 0) { prev.onclick = (e) => { e.preventDefault(); goTo(i - 1); }; } else { prev.classList.add('off'); }
+if (i >= 0 && i < LESSONS.length - 1) { next.onclick = (e) => { e.preventDefault(); goTo(i + 1); }; } else { next.classList.add('off'); }
+
+// Внутри урока прячем меню и панель файлов JupyterLab, чтобы ученик не уходил из урока.
+const HIDE_CSS = '#jp-MainMenu, #jp-left-stack, .jp-SideBar, #jp-menu-panel-bottom { display:none !important; }' +
+                 ' #jp-main-split-panel > .lm-SplitPanel-handle { display:none !important; }' +
+                 ' .jp-Toolbar-item .jp-ToolbarButton[data-command="filebrowser:toggle-main"] { display:none !important; }';
+const frame = document.getElementById('lab');
+frame.src = 'lab/index.html?path=' + encodeURIComponent(path);
+frame.addEventListener('load', () => {
+  try {
+    const d = frame.contentDocument;
+    const st = d.createElement('style');
+    st.textContent = HIDE_CSS;
+    d.head.appendChild(st);
+  } catch (err) { /* не удалось: остаётся обычный вид лаборатории */ }
+});
+</script>
+</body>
+</html>
+"""
+
+
+def write_viewer():
+    lessons = []
+    for mod_dir, _, _ in MODULES:
+        for f, _sol in lessons_for(mod_dir):
+            lessons.append({'path': f'{mod_dir}/{f}', 'title': title_of(f)})
+    lessons.append({'path': 'Песочница.ipynb', 'title': 'Песочница'})
+    data = json.dumps(lessons, ensure_ascii=False)
+    with open(os.path.join(DOCS, 'urok.html'), 'w', encoding='utf-8') as fh:
+        fh.write(VIEWER_TEMPLATE.replace('__LESSONS__', data))
+    print('ok: оболочка уроков', len(lessons), 'уроков')
 
 def build_landing():
     cards = []
@@ -160,7 +240,7 @@ def build_landing():
         <h3>Песочница: пиши свой код</h3>
         <p>Здесь нет обязательных заданий. Загружена таблица с чеками, экспериментируй сколько хочешь.</p>
       </div>
-      <a class="btn btn-warm" href="lab/index.html?path={urllib.parse.quote('Песочница.ipynb')}">Открыть песочницу</a>
+      <a class="btn btn-warm" href="urok.html?path={urllib.parse.quote('Песочница.ipynb')}">Открыть песочницу</a>
     </div>
   </section>
 
@@ -196,6 +276,7 @@ def main():
         shutil.rmtree(DOCS)
     run([JUPYTER, 'lite', 'build', '--contents', 'contents', '--output-dir', DOCS], WEB)
     build_landing()
+    write_viewer()
 
 
 if __name__ == '__main__':
